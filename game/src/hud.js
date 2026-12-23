@@ -47,6 +47,7 @@ export function drawHUD(state, ctx) {
   text(ctx, String(kmh), W - 128, H - 82, 54);
   text(ctx, 'km/h', W - 58, H - 62, 20, '#ffd9a0', 'left', 700);
   if (p.boostTime > 0) text(ctx, 'BOOST!', W - 111, H - 38, 19, PALETTE.pink);
+  else if (p.onRivalSeam) text(ctx, 'SEAM RIDE +SPEED!', W - 111, H - 38, 17, '#55f6ff');
 
   // Drift charge bar bottom-centre.
   if (p.drifting || p.driftCharge > 0) {
@@ -57,7 +58,8 @@ export function drawHUD(state, ctx) {
     ctx.beginPath(); ctx.roundRect(W / 2 - 138, H - 52, 276, 18, 9); ctx.fill();
     ctx.fillStyle = tier ? tier.colour : '#fff1d6';
     if (frac > 0) { ctx.beginPath(); ctx.roundRect(W / 2 - 138, H - 52, 276 * frac, 18, 9); ctx.fill(); }
-    text(ctx, tier ? `${tier.name} — RELEASE SPACE!` : 'DRIFTING…', W / 2, H - 78, 19, tier ? tier.colour : PALETTE.cream);
+    text(ctx, tier ? `${tier.name} — RELEASE SPACE to boost!` : 'DRIFTING…', W / 2, H - 88, 19, tier ? tier.colour : PALETTE.cream);
+    text(ctx, 'Rivals can steal your speed on the seam', W / 2, H - 68, 15, '#ffe3c2', 'center', 700);
   } else if (state.phase === 'race' && state.raceTime < 9) {
     text(ctx, 'W drive · A/D steer · SPACE drift-boost · E / Click item · Q mirror', W / 2, H - 26, 17, 'rgba(255,241,214,0.92)', 'center', 700);
   }
@@ -79,7 +81,7 @@ export function drawHUD(state, ctx) {
     ctx.translate(W / 2, 250); ctx.scale(scale, scale);
     text(ctx, String(clamp(n, 1, 3)), 0, 0, 128, PALETTE.zipper);
     ctx.restore();
-    text(ctx, 'Hold W… release on GO for a stitch-start!', W / 2, 340, 23, PALETTE.cream, 'center', 700);
+    text(ctx, 'Hold W to accelerate · A/D to steer', W / 2, 340, 23, PALETTE.cream, 'center', 700);
   }
   if (state.mirror) drawMirror(state, ctx);
 }

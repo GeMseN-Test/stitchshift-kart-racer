@@ -23,7 +23,7 @@ function main(): void {
   copyTree('screenshots');
   const dossier = buildDossier(outputDir, { text_max_bytes: 163840 });
   writeFileSync(join(outputDir, 'dossier.json'), dossier);
-  const shots = ['1-grid.jpg', '2-drift.jpg', '3-needle.jpg', '4-finish.jpg']
+  const shots = ['1-drift.jpg', '2-grid.jpg', '3-needle.jpg', '4-finish.jpg']
     .filter((name) => existsSync(join(outputDir, 'screenshots', name)));
   console.log(`STITCHSHIFT handed in: game + ${shots.length} screenshots + dossier (${dossier.length} bytes) -> ${outputDir}`);
 }

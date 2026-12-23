@@ -48,7 +48,7 @@ export function stageShot(state, name) {
     place(state, 7, at - 9500, -0.3, 0.85);
     seamTrail(state, at + 3600, 0.18);
     state.position = 4;
-    state.banner = { text: 'PINK STITCH BOOST!', sub: 'Release SPACE — followers can ride your seam', until: state.time + 2 };
+    state.banner = { text: 'PINK STITCH BOOST!', sub: 'Release SPACE to boost. Rivals can steal your speed', until: state.time + 2 };
   } else if (name === 'needle') {
     // Threading the Needle: lap 3, ripcord filament to the leader, button flying.
     state.phase = 'race';

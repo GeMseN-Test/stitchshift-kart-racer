@@ -50,7 +50,7 @@ export function updateRace(state, dt, input, events) {
         p.boostTime = Math.max(p.boostTime, tier.time);
         p.boostAdd = Math.max(p.boostAdd, tier.add);
         p.seamUntil = state.time + tier.time + 0.4;
-        state.banner = { text: `${tier.name} STITCH BOOST!`, sub: 'Followers can ride your seam', until: state.time + 1.1 };
+        state.banner = { text: `${tier.name} STITCH BOOST!`, sub: 'Rivals can steal your speed on your seam', until: state.time + 1.1 };
         events.push({ type: 'driftBoost', tier: tier.name });
       }
       p.drifting = false; p.driftCharge = 0;
@@ -74,8 +74,9 @@ export function updateRace(state, dt, input, events) {
   // --- throttle -----------------------------------------------------------
   let maxSpeed = MAX_SPEED;
   if (p.boostTime > 0) { p.boostTime -= dt; maxSpeed = MAX_SPEED * (1 + p.boostAdd); if (p.boostTime <= 0) p.boostAdd = 0; }
-  // Riding a rival's glowing seam lends speed too.
-  if (seg.seam && seg.seam.owner !== 0 && state.time < seg.seam.until && Math.abs(p.x - seg.seam.offset) < 0.5) {
+  // Riding a rival's glowing seam lends speed too, with visible feedback.
+  p.onRivalSeam = !!(seg.seam && seg.seam.owner !== 0 && state.time < seg.seam.until && Math.abs(p.x - seg.seam.offset) < 0.5);
+  if (p.onRivalSeam) {
     maxSpeed = Math.max(maxSpeed, MAX_SPEED * 1.11);
     if (state.rng() < dt * 8) events.push({ type: 'seamRide' });
   }
@@ -95,12 +96,19 @@ export function updateRace(state, dt, input, events) {
   }
 
   // --- bumps with rivals --------------------------------------------------
+  // Opening straight: beginners holding W keep the speed penalty, but a bump
+  // must not shove them off the road. Lateral push is quartered and capped
+  // inside the road edge until the field spreads out.
+  const opening = state.raceTime < 10 || me.progress < state.track.trackLength * 0.07;
   for (const r of state.racers.slice(1)) {
     if (Math.abs(r.progress - me.progress) < 460 && overlap(p.x, 0.62, r.offset, 0.62, 0.85)) {
       if (p.speed > r.speed) {
         p.speed = r.speed * 0.92;
-        p.x += (p.x >= r.offset ? 1 : -1) * dt * 2.4;
-        state.shake = Math.max(state.shake, 0.22);
+        const push = dt * (opening ? 0.55 : 2.4);
+        p.x += (p.x >= r.offset ? 1 : -1) * push;
+        if (opening) p.x = clamp(p.x, -0.92, 0.92);
+        me.offset = p.x;
+        state.shake = Math.max(state.shake, opening ? 0.12 : 0.22);
         events.push({ type: 'bump', id: r.id });
       }
     }

@@ -7,6 +7,24 @@ import { useItem } from '../game/src/items.js';
 import { segmentAtProgress } from '../game/src/track.js';
 import { TOTAL_LAPS, clamp } from '../game/src/config.js';
 
+// Beginner opening: hold W, no steering, for 9 seconds. Bumps may slow the
+// kart but must not push it off-road (|x| <= 1) on the opening straight.
+{
+  const s = createRace(7);
+  s.phase = 'countdown'; s.countdown = 0.01;
+  const ev = [];
+  let maxAbsX = 0, bumps = 0;
+  for (let tick = 0; tick < 60 * 9; tick++) {
+    const before = ev.length;
+    updateRace(s, 1 / 60, { steer: 0, up: true, down: false, drift: false }, ev);
+    bumps += ev.slice(before).filter(e => e.type === 'bump').length;
+    maxAbsX = Math.max(maxAbsX, Math.abs(s.player.x));
+  }
+  console.log(`opening hold-W: speed=${Math.round(s.player.speed)} maxAbsX=${maxAbsX.toFixed(2)} bumps=${bumps}`);
+  if (maxAbsX > 1) { console.log('FAIL opening stays on road'); process.exit(1); }
+  console.log('PASS opening stays on road');
+}
+
 const state = createRace(7);
 state.phase = 'countdown';
 state.countdown = 0.01;
