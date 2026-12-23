@@ -1,0 +1,28 @@
+/* style.css — letterboxed 1280x800 stage on a deep plum sewing table. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 30%, #4a2c50 0%, #2a1a33 62%, #1c1124 100%);
+  display: grid;
+  place-items: center;
+  font-family: system-ui, sans-serif;
+}
+#game {
+  width: min(100vw, calc(100vh * 1.6));
+  height: min(100vh, calc(100vw / 1.6));
+  display: block;
+  border-radius: 10px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(246, 184, 68, 0.35);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+/* Read aloud, never shown: the status line screen readers announce. */
+#status {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
