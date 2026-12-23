@@ -35,9 +35,6 @@ export function drawHUD(state, ctx) {
   badge(ctx, W - 216, 22, 192, 92);
   text(ctx, `LAP ${lapOf(state, state.racers[0].progress)}/${TOTAL_LAPS}`, W - 120, 52, 38);
   text(ctx, fmtTime(state.raceTime), W - 120, 90, 25, '#ffd9a0', 'center', 700);
-  // Wordmark top-centre.
-  text(ctx, 'STITCHSHIFT', W / 2, 40, 30, PALETTE.cream);
-  text(ctx, 'Buttonback Ridge Grand Prix', W / 2, 68, 16, '#ffe3c2', 'center', 700);
 
   drawMinimap(state, ctx);
   drawItemSlot(state, ctx);
@@ -58,8 +55,7 @@ export function drawHUD(state, ctx) {
     ctx.beginPath(); ctx.roundRect(W / 2 - 138, H - 52, 276, 18, 9); ctx.fill();
     ctx.fillStyle = tier ? tier.colour : '#fff1d6';
     if (frac > 0) { ctx.beginPath(); ctx.roundRect(W / 2 - 138, H - 52, 276 * frac, 18, 9); ctx.fill(); }
-    text(ctx, tier ? `${tier.name} — RELEASE SPACE to boost!` : 'DRIFTING…', W / 2, H - 88, 19, tier ? tier.colour : PALETTE.cream);
-    text(ctx, 'Rivals can steal your speed on the seam', W / 2, H - 68, 15, '#ffe3c2', 'center', 700);
+    text(ctx, tier ? `${tier.name} STITCH — RELEASE SPACE!` : 'DRIFTING…', W / 2, H - 82, 20, tier ? tier.colour : PALETTE.cream);
   } else if (state.phase === 'race' && state.raceTime < 9) {
     text(ctx, 'W drive · A/D steer · SPACE drift-boost · E / Click item · Q mirror', W / 2, H - 26, 17, 'rgba(255,241,214,0.92)', 'center', 700);
   }
@@ -68,8 +64,8 @@ export function drawHUD(state, ctx) {
   if (state.banner && state.time < state.banner.until && (state.phase === 'race' || state.phase === 'finished')) {
     const a = clamp((state.banner.until - state.time) / 0.4, 0, 1);
     ctx.globalAlpha = a;
-    text(ctx, state.banner.text, W / 2, 168, 54, PALETTE.cream);
-    if (state.banner.sub) text(ctx, state.banner.sub, W / 2, 212, 22, '#ffe3c2', 'center', 700);
+    text(ctx, state.banner.text, W / 2, 150, 48, PALETTE.cream);
+    if (state.banner.sub) text(ctx, state.banner.sub, W / 2, 190, 22, '#ffe3c2', 'center', 700);
     ctx.globalAlpha = 1;
   }
   // Countdown.
@@ -78,10 +74,10 @@ export function drawHUD(state, ctx) {
     const frac = state.countdown - Math.floor(state.countdown);
     const scale = 1 + (1 - frac) * 0.25;
     ctx.save();
-    ctx.translate(W / 2, 250); ctx.scale(scale, scale);
+    ctx.translate(W / 2, 312); ctx.scale(scale, scale);
     text(ctx, String(clamp(n, 1, 3)), 0, 0, 128, PALETTE.zipper);
     ctx.restore();
-    text(ctx, 'Hold W to accelerate · A/D to steer', W / 2, 340, 23, PALETTE.cream, 'center', 700);
+    text(ctx, 'Hold W to accelerate · A/D to steer', W / 2, 398, 23, PALETTE.cream, 'center', 700);
   }
   if (state.mirror) drawMirror(state, ctx);
 }
@@ -92,6 +88,10 @@ function drawMinimap(state, ctx) {
   const pts = state.track.minimap;
   const px = (p) => bx + 16 + p.nx * (bw - 32);
   const py = (p) => by + 14 + p.ny * (bh - 28);
+  ctx.strokeStyle = 'rgba(20,12,26,0.9)'; ctx.lineWidth = 11; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach((p, i) => (i === 0 ? ctx.moveTo(px(p), py(p)) : ctx.lineTo(px(p), py(p))));
+  ctx.closePath(); ctx.stroke();
   ctx.strokeStyle = PALETTE.cream; ctx.lineWidth = 5; ctx.lineJoin = 'round';
   ctx.setLineDash([7, 6]);
   ctx.beginPath();

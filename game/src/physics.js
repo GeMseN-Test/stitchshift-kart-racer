@@ -50,7 +50,7 @@ export function updateRace(state, dt, input, events) {
         p.boostTime = Math.max(p.boostTime, tier.time);
         p.boostAdd = Math.max(p.boostAdd, tier.add);
         p.seamUntil = state.time + tier.time + 0.4;
-        state.banner = { text: `${tier.name} STITCH BOOST!`, sub: 'Rivals can steal your speed on your seam', until: state.time + 1.1 };
+        state.banner = { text: `${tier.name} STITCH BOOST!`, sub: 'Your seam stays behind — followers can ride it', until: state.time + 1.1 };
         events.push({ type: 'driftBoost', tier: tier.name });
       }
       p.drifting = false; p.driftCharge = 0;

@@ -16,8 +16,9 @@ You are Pip the red panda, starting 8th of 8 over 3 laps.
 Hold **SPACE** through a corner to drift and charge — **GOLD** (0.55 s),
 **CYAN** (1.2 s), then **PINK** (2.0 s) — and release for a boost up to
 171 km/h. Your boost **stitches a glowing seam into the road** for 3.5 s:
-any follower who rides your seam gains speed too, so the best racing line is
-also a gift to whoever is hunting you. Boost late, boost clever.
+any follower who rides your seam gains speed too — cyan sparks and a
+SEAM RIDE tag show the theft happening — so the best racing line is also
+a gift to whoever is hunting you. Boost late, boost clever.
 
 ## Race contents
 

@@ -27,7 +27,8 @@ export function stageShot(state, name) {
     state.phase = 'countdown';
     state.countdown = 2.72;
     state.position = 8;
-    p.x = state.racers[0].offset;
+    p.x = 0; // centred camera so both grid columns fit the frame
+    state.racers[7].offset = -0.16; state.racers[7].progress += 1100; // Wooly peeks between columns: all 8 visible
     burst(state, 300, 210, '#f6b844', 16, 0.9);
     burst(state, 980, 200, '#ff58ad', 16, 0.9);
   } else if (name === 'drift') {
@@ -39,16 +40,18 @@ export function stageShot(state, name) {
     p.x = 0.18; p.speed = MAX_SPEED * 0.95;
     p.drifting = true; p.driftDir = -1; p.driftCharge = 2.25; p.item = 'bobbin';
     state.racers[0].driftAngle = -0.42;
-    place(state, 6, at + 2400, -0.55, 0.97);
-    place(state, 1, at + 3900, 0.32, 0.98);
-    place(state, 4, at + 5600, -0.12, 0.96);
+    place(state, 6, at + 2100, 0.18, 0.97);
+    state.racers[6].driftAngle = -0.35;
+    place(state, 1, at + 3600, -0.5, 0.98);
+    place(state, 4, at + 5400, 0.42, 0.96);
+    p.onRivalSeam = true;
     place(state, 2, at - 2400, 0.55, 0.92);
     place(state, 3, at - 4200, -0.5, 0.9);
     place(state, 5, at - 6800, 0.1, 0.88);
     place(state, 7, at - 9500, -0.3, 0.85);
-    seamTrail(state, at + 3600, 0.18);
+    seamTrail(state, at + 2100, 0.18, 6);
     state.position = 4;
-    state.banner = { text: 'PINK STITCH BOOST!', sub: 'Release SPACE to boost. Rivals can steal your speed', until: state.time + 2 };
+    state.banner = { text: 'SEAM RIDE + PINK DRIFT!', sub: 'Riding Reno\'s seam for speed while charging your own boost', until: state.time + 2 };
   } else if (name === 'needle') {
     // Threading the Needle: lap 3, ripcord filament to the leader, button flying.
     state.phase = 'race';
@@ -79,7 +82,7 @@ export function stageShot(state, name) {
     p.x = 0.05; p.speed = MAX_SPEED * 1.05; p.item = 'tangle';
     p.bestLap = 51.2;
     state.racers[0].finishedAt = 158.4;
-    place(state, 6, at + 240, 0.62, 1.0);
+    place(state, 6, at + 240, 0.52, 1.0);
     place(state, 1, at - 2600, -0.42, 0.97);
     place(state, 4, at - 6400, 0.2, 0.95);
     place(state, 2, at - 9100, -0.55, 0.93);
@@ -92,7 +95,7 @@ export function stageShot(state, name) {
     burst(state, 380, 220, '#55f6ff', 30, 1.25);
     burst(state, 900, 220, '#f6b844', 30, 1.25);
     state.particles.forEach((particle, i) => { particle.age = 0.12; particle.size *= 2.1; particle.x += ((i * 173) % 760) - 380; particle.y += ((i * 97) % 260) - 60; });
-    state.banner = { text: '🏆 1st — PHOTO FINISH!', sub: 'Crossed the quilt checkers first', until: state.time + 3 };
+    state.banner = { text: '🏆 1st — PHOTO FINISH!', sub: 'Beat Reno by half a kart at the quilt checkers', until: state.time + 3 };
   }
   return state;
 }

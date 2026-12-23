@@ -70,6 +70,14 @@ export function drawKart(ctx, x, y, w, def, opts = {}) {
     ellipse(ctx, side * 24 * u, -10 * u, 3.4 * u, 2.8 * u, '#241a26');
   }
 
+  // Seat back + side pods so the kart reads as a vehicle, not a box.
+  ctx.fillStyle = shade(def.kart, -62);
+  rr(ctx, -27 * u, -84 * u, 54 * u, 40 * u, 15 * u); ctx.fill();
+  stitchLine(ctx, -22 * u, -78 * u, 22 * u, -78 * u, 'rgba(255,241,214,0.65)', 1.8 * u);
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = shade(def.kart, -18);
+    rr(ctx, side * 46 * u - (side > 0 ? 0 : 14 * u), -46 * u, 14 * u, 24 * u, 6 * u); ctx.fill();
+  }
   // Driver torso + arms on the wheel.
   ctx.fillStyle = def.fur;
   rr(ctx, -20 * u, -78 * u, 40 * u, 34 * u, 14 * u); ctx.fill();
@@ -156,14 +164,15 @@ function drawHead(ctx, def, u, time, steer) {
   // Head ball + muzzle patch (back of head, so mostly fur + strap).
   ellipse(ctx, 0, 0, 24 * u, 22 * u, def.fur);
   if (def.species === 'panda') {
-    ellipse(ctx, 0, 8 * u, 15 * u, 11 * u, def.belly);
-    ctx.fillStyle = '#5b3a29'; rr(ctx, -24 * u, -13 * u, 48 * u, 8 * u, 4 * u); ctx.fill(); // goggle strap
-    ellipse(ctx, -11 * u, -9 * u, 7 * u, 6 * u, '#8a5a1d'); ellipse(ctx, 11 * u, -9 * u, 7 * u, 6 * u, '#8a5a1d');
+    // Back of the head: fur + goggle strap only (no face looking at camera).
+    ctx.fillStyle = '#5b3a29'; rr(ctx, -24 * u, -13 * u, 48 * u, 8 * u, 4 * u); ctx.fill();
+    ctx.fillStyle = PALETTE.zipper; rr(ctx, -5 * u, -14 * u, 10 * u, 10 * u, 3 * u); ctx.fill();
+    stitchLine(ctx, -16 * u, 6 * u, 16 * u, 6 * u, 'rgba(255,241,214,0.55)', 1.8 * u);
     // Striped tail curling beside the seat.
-    ctx.strokeStyle = def.fur; ctx.lineWidth = 10 * u; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(18 * u, 32 * u); ctx.quadraticCurveTo(40 * u, 28 * u, 44 * u, 8 * u); ctx.stroke();
-    ctx.strokeStyle = def.belly; ctx.lineWidth = 10 * u; ctx.setLineDash([6 * u, 8 * u]);
-    ctx.beginPath(); ctx.moveTo(18 * u, 32 * u); ctx.quadraticCurveTo(40 * u, 28 * u, 44 * u, 8 * u); ctx.stroke();
+    ctx.strokeStyle = def.fur; ctx.lineWidth = 7 * u; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(18 * u, 32 * u); ctx.quadraticCurveTo(38 * u, 30 * u, 42 * u, 14 * u); ctx.stroke();
+    ctx.strokeStyle = def.belly; ctx.lineWidth = 7 * u; ctx.setLineDash([3.5 * u, 6 * u]);
+    ctx.beginPath(); ctx.moveTo(18 * u, 32 * u); ctx.quadraticCurveTo(38 * u, 30 * u, 42 * u, 14 * u); ctx.stroke();
     ctx.setLineDash([]);
   }
   if (def.species === 'fox') {
@@ -171,7 +180,7 @@ function drawHead(ctx, def, u, time, steer) {
     ctx.beginPath(); ctx.moveTo(-18 * u, 36 * u); ctx.quadraticCurveTo(-48 * u, 34 * u, -54 * u, 8 * u); ctx.stroke();
     ellipse(ctx, -54 * u, 6 * u, 9 * u, 11 * u, '#fff');
   }
-  if (def.species === 'penguin') ellipse(ctx, 0, 6 * u, 14 * u, 13 * u, def.belly);
+  if (def.species === 'penguin') stitchLine(ctx, -13 * u, 8 * u, 13 * u, 8 * u, 'rgba(255,241,214,0.6)', 2 * u);
   if (def.species === 'bear') { ctx.fillStyle = '#e0a100'; rr(ctx, -24 * u, -20 * u, 48 * u, 10 * u, 5 * u); ctx.fill(); }
   void inner;
   ctx.restore();
@@ -273,9 +282,15 @@ export function drawPickup(ctx, x, y, s, time) {
   rr(ctx, -s * 0.34, -s * 0.44, s * 0.68, s * 0.88, s * 0.08); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1.5, s * 0.05);
   for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(-s * 0.34, i * s * 0.18); ctx.lineTo(s * 0.34, i * s * 0.18 + s * 0.07); ctx.stroke(); }
-  ctx.fillStyle = '#fff';
-  ctx.font = `900 ${s * 0.72}px system-ui, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('?', 0, s * 0.03);
+  // Brass star badge instead of a placeholder '?': a real spool pickup.
+  ctx.fillStyle = '#ffd23f';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? s * 0.16 : s * 0.34;
+    const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(122,84,20,0.8)'; ctx.lineWidth = Math.max(1.5, s * 0.04); ctx.stroke();
   ctx.restore();
 }

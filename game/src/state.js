@@ -4,11 +4,11 @@ import { buildTrack } from './track.js';
 
 // Grid: two staggered columns behind the quilt checkers, player last (8th).
 const GRID = [
-  { back: 7, offset: 0.42 },   // player, back row right
-  { back: 1, offset: -0.42 }, { back: 1, offset: 0.42 },
-  { back: 3, offset: -0.42 }, { back: 3, offset: 0.42 },
-  { back: 5, offset: -0.42 }, { back: 5, offset: 0.42 },
-  { back: 7, offset: -0.42 },
+  { back: 7, offset: 0.58 },   // player, back row right
+  { back: 1, offset: -0.58 }, { back: 1, offset: 0.58 },
+  { back: 3, offset: -0.58 }, { back: 3, offset: 0.58 },
+  { back: 5, offset: -0.58 }, { back: 5, offset: 0.58 },
+  { back: 7, offset: -0.58 },
 ];
 
 export function createRace(seed = 7) {
@@ -16,7 +16,7 @@ export function createRace(seed = 7) {
   const rng = mulberry(seed * 131 + 17);
   const racers = RACERS.map((def, i) => ({
     id: i, def, isPlayer: i === 0,
-    progress: -GRID[i].back * SEG_LEN * 1.6, // negative = still behind the line
+    progress: -GRID[i].back * SEG_LEN * 2.1, // negative = still behind the line
     offset: GRID[i].offset,
     speed: 0, steerVis: 0, driftAngle: 0,
     lap: 1, finishedAt: null, spin: 0, shield: 0, immune: 0,

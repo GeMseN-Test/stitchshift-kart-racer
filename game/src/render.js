@@ -78,15 +78,24 @@ export function render(state, ctx) {
 
   drawPlayerKart(state, ctx);
   drawParticles(state, ctx);
-  if (player.boostTime > 0) drawSpeedLines(state, ctx);
+  if (player.boostTime > 0 || player.speed > 11000) drawSpeedLines(state, ctx);
 }
 
 function renderSegment(state, ctx, seg) {
   const { p1, p2 } = seg;
   const band = seg.colour;
-  // Felt fields either side of the zipper.
+  // Patchwork quilt fields either side of the zipper: big fabric patches
+  // change colour every dozen segments, offset left vs right.
+  const PATCH = ['#c96f4a', '#b85c68', '#d98a4b', '#a85d7a', '#c46a3f', '#b45a4a'];
+  const patchL = PATCH[Math.floor(seg.index / 12) % PATCH.length];
+  const patchR = PATCH[(Math.floor(seg.index / 12) + 3) % PATCH.length];
+  ctx.fillStyle = patchL;
+  polygon(ctx, 0, p1.screen.y, p1.screen.x - p1.screen.w * 1.14, p1.screen.y,
+    p2.screen.x - p2.screen.w * 1.14, p2.screen.y, 0, p2.screen.y, patchL);
+  polygon(ctx, W, p1.screen.y, p1.screen.x + p1.screen.w * 1.14, p1.screen.y,
+    p2.screen.x + p2.screen.w * 1.14, p2.screen.y, W, p2.screen.y, patchR);
   ctx.fillStyle = band ? PALETTE.grassA : PALETTE.grassB;
-  ctx.fillRect(0, p2.screen.y, W, p1.screen.y - p2.screen.y);
+  ctx.fillRect(0, p2.screen.y, W, 0);
   if (band === 0 && p1.screen.y - p2.screen.y > 3) {
     ctx.strokeStyle = 'rgba(255,241,214,0.20)';
     ctx.lineWidth = Math.max(1, p1.screen.w * 0.006);
@@ -116,6 +125,16 @@ function renderSegment(state, ctx, seg) {
       p2.screen.x + side * p2.screen.w * 0.93 - w2, p2.screen.y,
       'rgba(255,241,214,0.75)');
   }
+  // Lane stitch dashes: two cream seams give speed + racing-line read.
+  if (band) {
+    for (const side of [-0.36, 0.36]) {
+      const w1 = Math.max(1, p1.screen.w * 0.016), w2 = Math.max(1, p2.screen.w * 0.016);
+      polygon(ctx, p1.screen.x + side * p1.screen.w - w1, p1.screen.y,
+        p1.screen.x + side * p1.screen.w + w1, p1.screen.y,
+        p2.screen.x + side * p2.screen.w + w2, p2.screen.y,
+        p2.screen.x + side * p2.screen.w - w2, p2.screen.y, 'rgba(255,241,214,0.5)');
+    }
+  }
   // Centre stitch dashes.
   if (band) {
     const w1 = Math.max(1, p1.screen.w * 0.022), w2 = Math.max(1, p2.screen.w * 0.022);
@@ -132,6 +151,22 @@ function renderSegment(state, ctx, seg) {
       `rgba(85,246,255,${0.5 * fade})`);
     polygon(ctx, c1 - w1 * 0.4, p1.screen.y, c1 + w1 * 0.4, p1.screen.y, c2 + w2 * 0.4, p2.screen.y, c2 - w2 * 0.4, p2.screen.y,
       `rgba(255,88,173,${0.55 * fade})`);
+    // Two bright stitched edges + cross-stitches: reads as a sewn seam,
+    // not drift fireworks, even in a still frame.
+    for (const e of [-0.2, 0.2]) {
+      const ew1 = Math.max(1, p1.screen.w * 0.02), ew2 = Math.max(1, p2.screen.w * 0.02);
+      polygon(ctx, c1 + e * p1.screen.w - ew1, p1.screen.y, c1 + e * p1.screen.w + ew1, p1.screen.y,
+        c2 + e * p2.screen.w + ew2, p2.screen.y, c2 + e * p2.screen.w - ew2, p2.screen.y,
+        `rgba(255,241,214,${0.95 * fade})`);
+    }
+    if (seg.index % 3 === 0 && p1.screen.y - p2.screen.y > 2) {
+      ctx.strokeStyle = `rgba(255,255,255,${0.45 * fade})`;
+      ctx.lineWidth = Math.max(1, p1.screen.w * 0.008);
+      ctx.beginPath();
+      ctx.moveTo(c1 - p1.screen.w * 0.2, p1.screen.y);
+      ctx.lineTo(c2 + p2.screen.w * 0.2, p2.screen.y);
+      ctx.stroke();
+    }
   }
   // Quilt-checker finish line.
   if (seg.index < 2) {
@@ -198,8 +233,8 @@ function drawSegmentSprites(state, ctx, seg) {
     if (s < 4) continue;
     drawProp(ctx, sprite.kind, x, y, s, state.time);
   }
-  if (seg.index === LANDMARKS.gantry) drawGantry(ctx, seg, state.time);
-  for (const pickup of seg.pickups) {
+  if (seg.index === LANDMARKS.gantry && state.phase !== 'finished') drawGantry(ctx, seg, state.time);
+  for (const pickup of state.phase === 'finished' ? [] : seg.pickups) {
     if (state.time - pickup.takenAt < 4) continue;
     const scale = seg.p1.screen.scale;
     const x = seg.p1.screen.x + (scale * pickup.offset * ROAD_W * W) / 2;
@@ -245,6 +280,21 @@ function drawSegmentActors(state, ctx, seg) {
     drawKart(ctx, pos.x, pos.y, w, r.def, {
       steer: r.steerVis, drift: r.driftAngle, spin: r.spin, time: state.time, number: r.id + 1,
     });
+    if (r.seamBoost > 0 && w > 40) { // visibly exploiting someone's seam
+      ctx.font = `900 ${Math.max(11, w * 0.14)}px system-ui, sans-serif`;
+      const label = 'SEAM RIDE +SPEED';
+      const tw = ctx.measureText(label).width + 16;
+      ctx.fillStyle = 'rgba(10,90,110,0.88)';
+      ctx.beginPath(); ctx.roundRect(pos.x - tw / 2, pos.y - w * 1.98, tw, w * 0.24, 8); ctx.fill();
+      ctx.fillStyle = '#aef7ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, pos.x, pos.y - w * 1.98 + w * 0.12);
+      ctx.fillStyle = '#55f6ff';
+      for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(pos.x + s * w * 0.44 + (i - 2) * w * 0.05, pos.y - i * w * 0.03, Math.max(1.5, w * 0.025), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     if (w > 64) { // name badge so rivals read as characters, not traffic
       ctx.font = `800 ${Math.max(11, w * 0.13)}px system-ui, sans-serif`;
       const tw = ctx.measureText(r.def.name).width + 14;
@@ -294,20 +344,32 @@ function drawNeedleArch(ctx, seg) {
   if (w < 26) return;
   const rx = w * 1.45, ry = w * 1.9;
   const grad = ctx.createLinearGradient(x - rx, 0, x + rx, 0);
-  grad.addColorStop(0, '#8d99ae'); grad.addColorStop(0.5, '#f4f7fa'); grad.addColorStop(1, '#8d99ae');
+  grad.addColorStop(0, '#5a6a7a'); grad.addColorStop(0.5, '#ffffff'); grad.addColorStop(1, '#5a6a7a');
+  ctx.strokeStyle = 'rgba(42,30,46,0.55)'; ctx.lineWidth = Math.max(6, w * 0.19);
+  ctx.beginPath(); ctx.ellipse(x, y - ry * 0.52, rx, ry * 0.58, 0, Math.PI, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = grad; ctx.lineWidth = Math.max(4, w * 0.13);
   ctx.beginPath(); ctx.ellipse(x, y - ry * 0.52, rx, ry * 0.58, 0, Math.PI, Math.PI * 2); ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(x - rx, y - ry * 0.52); ctx.lineTo(x - rx * 1.04, y);
   ctx.moveTo(x + rx, y - ry * 0.52); ctx.lineTo(x + rx * 1.04, y);
   ctx.stroke();
-  // Golden thread through the eye.
-  ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = Math.max(2, w * 0.035);
-  ctx.setLineDash([w * 0.07, w * 0.05]);
+  // The needle eye itself, punched at the crown of the arch.
+  ctx.fillStyle = '#2a1e2e';
+  ctx.beginPath(); ctx.ellipse(x, y - ry * 1.1, w * 0.09, w * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#f4f7fa'; ctx.lineWidth = Math.max(2, w * 0.03);
+  ctx.beginPath(); ctx.ellipse(x, y - ry * 1.1, w * 0.09, w * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
+  // Thick crimson yarn threaded through the eye, curling across the sky.
+  ctx.strokeStyle = '#d90429'; ctx.lineWidth = Math.max(3, w * 0.07); ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(x - rx * 1.7, y - ry * 1.02);
-  ctx.quadraticCurveTo(x, y - ry * 1.22, x + rx * 1.7, y - ry * 0.96);
-  ctx.stroke(); ctx.setLineDash([]);
+  ctx.moveTo(x - rx * 1.25, y - ry * 0.92);
+  ctx.quadraticCurveTo(x - rx * 0.5, y - ry * 1.3, x, y - ry * 1.1);
+  ctx.quadraticCurveTo(x + rx * 0.6, y - ry * 0.86, x + rx * 1.25, y - ry * 1.05);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,180,190,0.8)'; ctx.lineWidth = Math.max(1.5, w * 0.025);
+  ctx.beginPath();
+  ctx.moveTo(x - rx * 1.25, y - ry * 0.95);
+  ctx.quadraticCurveTo(x - rx * 0.5, y - ry * 1.33, x, y - ry * 1.13);
+  ctx.stroke();
 }
 
 function drawSky(state, ctx) {
@@ -371,10 +433,10 @@ function mountainLayer(ctx, scroll, baseY, amp, colour, seedMul) {
   // Snow-cotton caps.
   ctx.fillStyle = 'rgba(255,248,238,0.9)';
   for (const [x, y] of peaks) {
-    if (y < baseY - amp * 0.72) {
+    if (y < baseY - amp * 0.92) {
       ctx.beginPath();
-      ctx.moveTo(x - 26, y + 30); ctx.lineTo(x, y); ctx.lineTo(x + 26, y + 30);
-      ctx.quadraticCurveTo(x, y + 18, x - 26, y + 30); ctx.fill();
+      ctx.moveTo(x - 18, y + 20); ctx.lineTo(x, y); ctx.lineTo(x + 18, y + 20);
+      ctx.quadraticCurveTo(x, y + 12, x - 18, y + 20); ctx.fill();
     }
   }
 }
@@ -383,8 +445,8 @@ function drawPlayerKart(state, ctx) {
   const p = state.player;
   const lean = (p.drifting ? p.driftDir * 26 : state.racers[0].steerVis * 14);
   const x = W / 2 + lean;
-  const y = H * 0.985;
-  const w = 252;
+  const y = H * 0.93;
+  const w = 196;
   // Ripcord filament to the rival being stitched toward.
   if (p.ripcord) {
     const target = state.racers[p.ripcord.targetId];
@@ -425,6 +487,15 @@ function drawPlayerKart(state, ctx) {
     ctx.strokeStyle = colour; ctx.lineWidth = 5; ctx.setLineDash([10, 7]);
     ctx.beginPath(); ctx.ellipse(x, y - 60, w * 0.62, w * 0.42, 0, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
     ctx.setLineDash([]);
+  }
+  if (p.onRivalSeam) { // cyan sparks: you are stealing speed off a rival seam
+    ctx.fillStyle = '#55f6ff';
+    for (let i = 0; i < 14; i++) {
+      const side = i % 2 ? -1 : 1;
+      ctx.beginPath();
+      ctx.arc(x + side * w * 0.46 + (state.rng() - 0.5) * 26, y - 4 - state.rng() * 30, 2 + state.rng() * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   drawKart(ctx, x, y, w, state.racers[0].def, {
     steer: state.racers[0].steerVis,
