@@ -32,7 +32,7 @@ function startRace() {
   state.phase = 'countdown';
   state.countdown = 3.999;
   paused = false;
-  announce('Race starting. Eight racers, three laps. You start eighth.');
+  announce('Race starting. Twelve racers, three laps. You start twelfth.');
 }
 function toTitle() {
   state = createRace(seed);
@@ -60,9 +60,9 @@ function handleEvents(events) {
   for (const event of events) {
     audio.play(event);
     if (event.type === 'go') announce('Go! Lap 1 of 3.');
-    if (event.type === 'lap') announce(`Lap ${event.lap} of 3. Position ${state.position} of 8.`);
+    if (event.type === 'lap') announce(`Lap ${event.lap} of 3. Position ${state.position} of 12.`);
     if (event.type === 'itemReady') announce(`Item ready: ${event.item}. Press E to use it.`);
-    if (event.type === 'finish') announce(`Finished ${event.position} of 8.`);
+    if (event.type === 'finish') announce(`Finished ${event.position} of 12.`);
     if (event.type === 'spark') {
       state.particles.push({
         x: W / 2 + (state.rng() - 0.5) * 220, y: H - 24,

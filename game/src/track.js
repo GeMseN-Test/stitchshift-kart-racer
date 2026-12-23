@@ -76,12 +76,13 @@ export function buildTrack(seed = 7) {
 
   const trackLength = segments.length * SEG_LEN;
 
-  // Scenery: fabric pines, thread spools, buttons, needles, pincushions.
-  const kinds = ['pine', 'pine', 'spool', 'button', 'pine', 'pincushion', 'needle', 'spool'];
-  for (let n = 18; n < segments.length; n += 2 + Math.floor(rng() * 4)) {
+  // Scenery: fabric pines, thread spools, buttons, needles, pincushions,
+  // bunting poles — denser than before so every frame reads as a festival.
+  const kinds = ['pine', 'pine', 'spool', 'button', 'bunting', 'pincushion', 'needle', 'spool', 'bunting'];
+  for (let n = 18; n < segments.length; n += 2 + Math.floor(rng() * 3)) {
     const side = rng() < 0.5 ? -1 : 1;
     segments[n].sprites.push({ kind: kinds[Math.floor(rng() * kinds.length)], offset: side * (2.0 + rng() * 2.6), scale: 0.65 + rng() * 0.6 });
-    if (rng() < 0.45) segments[n].sprites.push({ kind: kinds[Math.floor(rng() * kinds.length)], offset: -side * (2.1 + rng() * 2.4), scale: 0.65 + rng() * 0.55 });
+    if (rng() < 0.6) segments[n].sprites.push({ kind: kinds[Math.floor(rng() * kinds.length)], offset: -side * (2.1 + rng() * 2.4), scale: 0.65 + rng() * 0.55 });
   }
   // Landmark sprites sit proud of the road so screenshots can find them.
   const put = (seg, kind, offset, scale) => { if (segments[seg]) segments[seg].sprites.push({ kind, offset, scale, landmark: true }); };
@@ -90,6 +91,14 @@ export function buildTrack(seed = 7) {
   put(LANDMARKS.needle - 2, 'needleArch', 0, 3.2);
   put(LANDMARKS.drop, 'button', 2.4, 2.2);
   put(16, 'spool', -2.7, 1.15); put(16, 'spool', 2.7, 1.15);
+  // Quilted grandstands flank the start/finish straight and the hairpin:
+  // a crowd of button heads cheering every lap past the checkers.
+  put(6, 'grandstand', -3.6, 1.9); put(6, 'grandstand', 3.6, 1.9);
+  put(22, 'grandstand', -3.9, 1.6); put(22, 'grandstand', 3.9, 1.6);
+  put(LANDMARKS.scissors + 4, 'grandstand', 4.1, 1.5);
+  put(LANDMARKS.needle + 14, 'grandstand', -4.0, 1.5);
+  put(3, 'bunting', -2.2, 1.1); put(3, 'bunting', 2.2, 1.1);
+  put(12, 'bunting', -2.3, 1.05); put(12, 'bunting', 2.3, 1.05);
 
   // Six item rows of five glowing spools (Codex layout), respawning in play.
   const rows = [0.013, 0.14, 0.3, 0.46, 0.62, 0.78, 0.92];

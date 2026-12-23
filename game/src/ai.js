@@ -1,4 +1,4 @@
-// ai.js — seven rival stitchers: same road, same items, distinct habits.
+// ai.js — eleven rival stitchers: same road, same items, distinct habits.
 // They follow the racing line, hunt spools, drift the sweepers (laying boost
 // seams the player can ride), drop yarn, and rubber-band only a little.
 import { MAX_SPEED, AI_TRAITS, clamp } from './config.js';

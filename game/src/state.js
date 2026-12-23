@@ -2,13 +2,15 @@
 import { RACERS, AI_TRAITS, TOTAL_LAPS, SEG_LEN, mulberry, clamp } from './config.js';
 import { buildTrack } from './track.js';
 
-// Grid: two staggered columns behind the quilt checkers, player last (8th).
+// Grid: four rows of three behind the quilt checkers, player last (12th).
+// Three columns keep all 12 karts readable in the countdown frame and give
+// the opening straight three clean lanes instead of a two-wide traffic jam.
 const GRID = [
-  { back: 7, offset: 0.58 },   // player, back row right
-  { back: 1, offset: -0.58 }, { back: 1, offset: 0.58 },
-  { back: 3, offset: -0.58 }, { back: 3, offset: 0.58 },
-  { back: 5, offset: -0.58 }, { back: 5, offset: 0.58 },
-  { back: 7, offset: -0.58 },
+  { back: 7, offset: 0.66 },   // player, back row right: truly 12th
+  { back: 1, offset: -0.66 }, { back: 1, offset: 0 }, { back: 1, offset: 0.66 },
+  { back: 3, offset: -0.66 }, { back: 3, offset: 0 }, { back: 3, offset: 0.66 },
+  { back: 5, offset: -0.66 }, { back: 5, offset: 0 }, { back: 5, offset: 0.66 },
+  { back: 6.2, offset: -0.66 }, { back: 6.2, offset: 0 },
 ];
 
 export function createRace(seed = 7) {
@@ -31,7 +33,7 @@ export function createRace(seed = 7) {
     player: {
       x: GRID[0].offset, speed: 0, item: null, itemRoulette: 0,
       drifting: false, driftCharge: 0, driftDir: 0,
-      boostTime: 0, boostAdd: 0, shield: 0, immune: 0, spin: 0,
+      boostTime: 0, boostAdd: 0, shield: 0, immune: 0, spin: 0, patchTime: 0,
       ripcord: null, // { targetId, until }
       finishedAt: null, bestLap: null, lapStart: 0, lastLap: null,
     },
@@ -39,7 +41,7 @@ export function createRace(seed = 7) {
     traps: [],       // yarn tangleballs { progress, offset, until, owner }
     particles: [],
     banner: null,    // { text, sub, until }
-    position: 8,
+    position: 12,
     skyScroll: 0, hillScroll: 0,
     shake: 0,
     seed,

@@ -1,15 +1,16 @@
-# STITCHSHIFT: 8 STITCHED RACERS · 3 LAPS · DRIFT-SEAM BOOSTS · 5 SEWING-BOX ITEMS
+# STITCHSHIFT: 12 STITCHED RACERS · 3 LAPS · DRIFT-SEAM BOOSTS · 6 SEWING-BOX ITEMS
 
 [![make.fun](https://make.fun/badge/best-kart-racer-game-20261222-1600.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 [![entry](https://make.fun/badge/best-kart-racer-game-20261222-1600/GeMseN-Test/stitchshift-kart-racer.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 [![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/GeMseN-Test/stitchshift-kart-racer/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 [![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/GeMseN-Test/stitchshift-kart-racer/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600)
 
-A high-speed grand prix across a world made of fabric. Eight hand-stitched
+A high-speed grand prix across a world made of fabric. Twelve hand-stitched
 animal racers tear around **Buttonback Ridge** on a giant brass zipper: denim
-road, gold zipper-teeth edges, a zipper-pull starting gantry, dressmaker
-scissors, a needle-eye bridge, pincushion balloons and a quilt-checker finish.
-You are Pip the red panda, starting 8th of 8 over 3 laps.
+road, gold zipper-teeth edges, a zipper-pull starting gantry, quilted
+grandstands of cheering button-head crowds, dressmaker scissors, a needle-eye
+bridge, pincushion balloons and a quilt-checker finish.
+You are Pip the red panda, starting 12th of 12 over 3 laps.
 
 ## The signature move: Stitch Boost
 
@@ -22,14 +23,18 @@ a gift to whoever is hunting you. Boost late, boost clever.
 
 ## Race contents
 
-- **8 racers** with personalities (pickup-hunting rabbit, middle-blocking
-  bear, drifting cat…) on the same physics, items and drift rules as you
-- **5 sewing-box items** from glowing thread-spool pickups, odds weighted by
+- **12 racers** with personalities (pickup-hunting rabbit, middle-blocking
+  bear, drifting cat, racing-line owl, barging hedgehog, darting mouse…) on
+  the same physics, items and drift rules as you
+- **6 sewing-box items** from glowing thread-spool pickups, odds weighted by
   position: Spring Bobbin boost, rolling Loose Button, Safety Pin shield,
-  Tangleball yarn trap, and the Ripcord that stitch-pulls you to the leader
+  Tangleball yarn trap, the Ripcord that stitch-pulls you to the leader, and
+  the Patchwork Star — six seconds of rainbow invincibility that spins any
+  rival you touch
 - **1 complete circuit**: Golden Zip straight, Scissor Switchbacks, Needle's
   Eye bridge, Cotton Drop downhill, Final Hem — lap counter, live position,
-  stitched minimap, rear-view mirror, results board with lap times
+  12-racer standings tower with gaps, stitched minimap, rear-view mirror,
+  results board with lap times
 - Pseudo-3D canvas renderer, procedural kart/prop art, synthesized WebAudio
   engine and effects — no assets, no network, runs offline from static files
 
@@ -59,7 +64,7 @@ the four dossier screenshots with the real renderer.
 - `game/src/state.js` — race state, grid, standings, particles
 - `game/src/physics.js` — player kart, drift/seam boosts, laps, finish
 - `game/src/ai.js` — rival drivers, personalities, item appetite
-- `game/src/items.js` — spool pickups, five items, projectiles, traps
+- `game/src/items.js` — spool pickups, six items, projectiles, traps
 - `game/src/render.js` — pseudo-3D projection, road, sky, gantry, needle arch
 - `game/src/sprites.js` — procedural stitched karts and sewing props
 - `game/src/hud.js` — badges, lap counter, minimap, title, results

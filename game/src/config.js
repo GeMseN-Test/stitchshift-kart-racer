@@ -17,7 +17,7 @@ export const OFFROAD_LIMIT = MAX_SPEED / 3.4;
 export const OFFROAD_DECEL = -MAX_SPEED / 1.4;
 export const CENTRIFUGAL = 0.26;
 export const TOTAL_LAPS = 3;
-export const RACER_COUNT = 8;
+export const RACER_COUNT = 12;
 export const KMH = 126 / MAX_SPEED;  // HUD conversion
 
 export const PALETTE = {
@@ -29,7 +29,7 @@ export const PALETTE = {
   haze: 'rgba(255,183,140,',
 };
 
-// Eight hand-stitched racers. The player is the red panda, starting 8th.
+// Twelve hand-stitched racers. The player is the red panda, starting 12th.
 export const RACERS = [
   { name: 'YOU · Pip', species: 'panda', fur: '#b6542f', belly: '#fff1d6', kart: '#1fb6b2', accent: '#ffd23f' },
   { name: 'Bibi', species: 'rabbit', fur: '#f4e6ef', belly: '#ffffff', kart: '#d6336c', accent: '#ffd6e8' },
@@ -39,18 +39,26 @@ export const RACERS = [
   { name: 'Piko', species: 'penguin', fur: '#2e3a59', belly: '#ffffff', kart: '#2f6fd0', accent: '#ffb703' },
   { name: 'Reno', species: 'fox', fur: '#e8762d', belly: '#fff3e2', kart: '#e85d04', accent: '#ffffff' },
   { name: 'Wooly', species: 'sheep', fur: '#f2ead8', belly: '#ffffff', kart: '#e8e0cc', accent: '#c1272d' },
+  { name: 'Noctua', species: 'owl', fur: '#3a7ca5', belly: '#dff3ff', kart: '#16425b', accent: '#ffd23f' },
+  { name: 'Bramble', species: 'hedgehog', fur: '#6d4c2f', belly: '#f3e2c7', kart: '#386641', accent: '#f2cc8f' },
+  { name: 'Dottie', species: 'duck', fur: '#ffd93d', belly: '#fff7d6', kart: '#ff8500', accent: '#ffffff' },
+  { name: 'Mimi', species: 'mouse', fur: '#c9c9d6', belly: '#ffffff', kart: '#ef476f', accent: '#ffd6e8' },
 ];
 
 // AI personalities: base pace (fraction of player max), lane habits, item appetite.
 export const AI_TRAITS = [
   null,
-  { pace: 0.845, wander: 0.85, itemEvery: [7, 12], drift: 0.8 },   // Bibi hunts pickups
-  { pace: 0.815, wander: 0.45, itemEvery: [11, 17], drift: 0.55 },
-  { pace: 0.825, wander: 0.25, itemEvery: [12, 18], drift: 0.45 }, // Momo blocks the middle
-  { pace: 0.835, wander: 0.7, itemEvery: [9, 15], drift: 0.9 },
-  { pace: 0.805, wander: 0.5, itemEvery: [12, 19], drift: 0.5 },
-  { pace: 0.850, wander: 0.65, itemEvery: [8, 14], drift: 0.85 },
-  { pace: 0.795, wander: 0.9, itemEvery: [13, 20], drift: 0.4 },
+  { pace: 0.827, wander: 0.85, itemEvery: [7, 12], drift: 0.8 },   // Bibi hunts pickups
+  { pace: 0.797, wander: 0.45, itemEvery: [11, 17], drift: 0.55 },
+  { pace: 0.807, wander: 0.25, itemEvery: [12, 18], drift: 0.45 }, // Momo blocks the middle
+  { pace: 0.817, wander: 0.7, itemEvery: [9, 15], drift: 0.9 },
+  { pace: 0.787, wander: 0.5, itemEvery: [12, 19], drift: 0.5 },
+  { pace: 0.832, wander: 0.65, itemEvery: [8, 14], drift: 0.85 },
+  { pace: 0.777, wander: 0.9, itemEvery: [13, 20], drift: 0.4 },
+  { pace: 0.824, wander: 0.35, itemEvery: [8, 13], drift: 0.7 },   // Noctua flies the racing line
+  { pace: 0.790, wander: 0.6, itemEvery: [10, 16], drift: 0.5 },   // Bramble barges through the pack
+  { pace: 0.810, wander: 0.75, itemEvery: [9, 14], drift: 0.65 },  // Dottie chases every spool row
+  { pace: 0.770, wander: 0.95, itemEvery: [12, 19], drift: 0.45 }, // Mimi darts lane to lane
 ];
 
 export const ITEMS = {
@@ -59,13 +67,15 @@ export const ITEMS = {
   pin: { label: 'Safety Pin', icon: '🧷', colour: '#c0c8d8', hint: 'E / Click: shield blocks one hit' },
   tangle: { label: 'Tangleball', icon: '🧶', colour: '#ff58ad', hint: 'E / Click: drop a yarn trap behind' },
   ripcord: { label: 'Ripcord', icon: '🪡', colour: '#ffd23f', hint: 'E / Click: stitch-pull toward the leader' },
+  patch: { label: 'Patchwork Star', icon: '⭐', colour: '#ffe45e', hint: 'E / Click: 6 s rainbow star — spin rivals you touch' },
 };
 
-// Position-weighted item odds (Codex design pass): leaders defend, trailers chase.
+// Position-weighted item odds: leaders defend, midfield fights, trailers chase.
+// Every band sums to exactly 100; the Patchwork Star is a back-of-pack rescue.
 export function itemOdds(position) {
-  if (position <= 2) return [['bobbin', 15], ['button', 15], ['pin', 35], ['tangle', 35], ['ripcord', 0]];
-  if (position <= 5) return [['bobbin', 25], ['button', 25], ['pin', 20], ['tangle', 15], ['ripcord', 15]];
-  return [['bobbin', 30], ['button', 20], ['pin', 10], ['tangle', 5], ['ripcord', 35]];
+  if (position <= 3) return [['bobbin', 12], ['button', 18], ['pin', 32], ['tangle', 32], ['ripcord', 6], ['patch', 0]];
+  if (position <= 8) return [['bobbin', 22], ['button', 22], ['pin', 18], ['tangle', 14], ['ripcord', 16], ['patch', 8]];
+  return [['bobbin', 24], ['button', 16], ['pin', 8], ['tangle', 4], ['ripcord', 30], ['patch', 18]];
 }
 
 // Drift charge tiers: hold Space through a corner, release for Stitch Boost.
@@ -96,4 +106,6 @@ export function fmtTime(sec) {
   const m = Math.floor(sec / 60), s = sec - m * 60;
   return `${m}:${s.toFixed(1).padStart(4, '0')}`;
 }
-export function ordinal(n) { return ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][n - 1] || `${n}th`; }
+export function ordinal(n) {
+  return ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'][n - 1] || `${n}th`;
+}

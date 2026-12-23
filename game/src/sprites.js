@@ -158,6 +158,44 @@ function drawHead(ctx, def, u, time, steer) {
         ctx.moveTo(s * 16 * u, -27 * u); ctx.lineTo(s * 20 * u, -36 * u); ctx.lineTo(s * 22 * u, -24 * u);
         ctx.closePath(); ctx.fill();
       } break;
+    case 'owl': // tall ear tufts + stitched brow band
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = ear; ctx.beginPath();
+        ctx.moveTo(s * 6 * u, -14 * u); ctx.lineTo(s * 18 * u, -40 * u); ctx.lineTo(s * 24 * u, -10 * u);
+        ctx.closePath(); ctx.fill();
+        ellipse(ctx, s * 17 * u, -30 * u, 3.5 * u, 7 * u, def.accent);
+      }
+      ctx.fillStyle = def.accent; rr(ctx, -23 * u, -18 * u, 46 * u, 7 * u, 3.5 * u); ctx.fill();
+      break;
+    case 'hedgehog': // a crown of fabric spikes, no mistaking the silhouette
+      ctx.fillStyle = '#4a3421';
+      for (let i = 0; i < 9; i++) {
+        const a = Math.PI * (0.08 + i * 0.105);
+        const bx = Math.cos(a) * 22 * u, by = -Math.sin(a) * 20 * u;
+        ctx.beginPath();
+        ctx.moveTo(bx - 5 * u, by + 6 * u);
+        ctx.lineTo(bx + Math.cos(a) * 15 * u, by - Math.sin(a) * 15 * u - 4 * u);
+        ctx.lineTo(bx + 5 * u, by + 6 * u);
+        ctx.closePath(); ctx.fill();
+      }
+      break;
+    case 'duck': // crest tuft + orange bill peeking past the cheek
+      ctx.strokeStyle = ear; ctx.lineWidth = 5 * u; ctx.lineCap = 'round';
+      for (const dx of [-7, 0, 7]) {
+        ctx.beginPath(); ctx.moveTo(dx * u, -20 * u);
+        ctx.quadraticCurveTo(dx * 1.6 * u, -36 * u, (dx * 2.2 + 4) * u, -40 * u); ctx.stroke();
+      }
+      ellipse(ctx, 25 * u, 2 * u, 9 * u, 5.5 * u, '#ff8500');
+      break;
+    case 'mouse': // huge round ears, pink inners, long tail
+      for (const s of [-1, 1]) {
+        ellipse(ctx, s * 21 * u, -20 * u, 13 * u, 13 * u, ear);
+        ellipse(ctx, s * 21 * u, -20 * u, 7.5 * u, 7.5 * u, '#ffb6c9');
+      }
+      ctx.strokeStyle = '#e8a2b8'; ctx.lineWidth = 4.5 * u; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-16 * u, 34 * u);
+      ctx.quadraticCurveTo(-44 * u, 38 * u, -52 * u, 16 * u); ctx.stroke();
+      break;
     default: // red panda: round ears, cream face mask, goggle strap
       for (const s of [-1, 1]) { ellipse(ctx, s * 20 * u, -17 * u, 10 * u, 10 * u, ear); ellipse(ctx, s * 20 * u, -17 * u, 5.5 * u, 5.5 * u, def.belly); }
   }
@@ -246,6 +284,46 @@ export function drawProp(ctx, kind, x, y, s, time = 0) {
       ctx.beginPath(); ctx.moveTo(px * 0.6, -s * 0.34); ctx.lineTo(px, py); ctx.stroke();
       ellipse(ctx, px, py, s * 0.06, s * 0.06, c);
     });
+  } else if (kind === 'grandstand') { // quilted grandstand, crowd of button heads
+    const rows = 4, cols = 9;
+    ctx.fillStyle = '#5b3a5e';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.95, 0); ctx.lineTo(-s * 0.78, -s * 0.92);
+    ctx.lineTo(s * 0.78, -s * 0.92); ctx.lineTo(s * 0.95, 0);
+    ctx.closePath(); ctx.fill();
+    const crowd = ['#ffd23f', '#55f6ff', '#ff58ad', '#8ac926', '#fff1d6', '#ff8500', '#b388eb'];
+    for (let r = 0; r < rows; r++) {
+      const y = -s * (0.18 + r * 0.19), half = s * (0.86 - r * 0.045);
+      ctx.fillStyle = r % 2 ? '#6d4460' : '#7a4a6e';
+      ctx.fillRect(-half, y - s * 0.07, half * 2, s * 0.15);
+      for (let c = 0; c < cols; c++) {
+        const cx = -half + (c + 0.5) * (half * 2 / cols);
+        const bounce = Math.sin(time * 5 + r * 1.7 + c * 0.9) * s * 0.018;
+        ellipse(ctx, cx, y - s * 0.045 + bounce, s * 0.052, s * 0.058, crowd[(r * cols + c) % crowd.length]);
+      }
+    }
+    // Striped awning + bunting across the top.
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 ? '#fff1d6' : '#d6336c';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.84 + i * s * 0.21, -s * 0.92);
+      ctx.lineTo(-s * 0.84 + (i + 1) * s * 0.21, -s * 0.92);
+      ctx.lineTo(-s * 0.8 + (i + 1) * s * 0.2, -s * 1.12);
+      ctx.lineTo(-s * 0.8 + i * s * 0.2, -s * 1.12);
+      ctx.closePath(); ctx.fill();
+    }
+    stitchLine(ctx, -s * 0.84, -s * 0.92, s * 0.84, -s * 0.92, PALETTE.cream, Math.max(2, s * 0.02));
+  } else if (kind === 'bunting') { // festival flag pole, triangle pennants
+    ctx.fillStyle = '#8a5a1d'; ctx.fillRect(-s * 0.03, -s * 1.5, s * 0.06, s * 1.5);
+    ellipse(ctx, 0, -s * 1.54, s * 0.07, s * 0.07, PALETTE.zipper);
+    const flags = ['#ff58ad', '#55f6ff', '#ffd23f', '#8ac926', '#ff8500'];
+    for (let i = 0; i < 5; i++) {
+      const fy = -s * (1.44 - i * 0.2), sway = Math.sin(time * 3.2 + i) * s * 0.03;
+      ctx.fillStyle = flags[i];
+      ctx.beginPath();
+      ctx.moveTo(0, fy); ctx.lineTo(s * 0.42 + sway, fy + s * 0.09); ctx.lineTo(0, fy + s * 0.18);
+      ctx.closePath(); ctx.fill();
+    }
   } else if (kind === 'scissors') { // monumental dressmaker scissors
     ctx.save(); ctx.rotate(-0.1);
     for (const dir of [-1, 1]) {

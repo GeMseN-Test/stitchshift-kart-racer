@@ -186,12 +186,12 @@ function renderSegment(state, ctx, seg) {
         'rgba(255,241,214,0.92)');
     }
   }
-  // Painted grid boxes behind the line.
+  // Painted grid boxes behind the line (four rows of three = 12 karts).
   const N = state.track.segments.length;
   if (seg.index >= N - 10 && seg.index % 2 === 0) {
-    for (const o of [-0.42, 0.42]) {
+    for (const o of [-0.66, 0, 0.66]) {
       const c1 = p1.screen.x + o * p1.screen.w, c2 = p2.screen.x + o * p2.screen.w;
-      const w1 = p1.screen.w * 0.34, w2 = p2.screen.w * 0.34;
+      const w1 = p1.screen.w * 0.27, w2 = p2.screen.w * 0.27;
       ctx.strokeStyle = 'rgba(255,241,214,0.85)';
       ctx.lineWidth = Math.max(1.5, p1.screen.w * 0.012);
       ctx.beginPath();
@@ -295,7 +295,7 @@ function drawSegmentActors(state, ctx, seg) {
         ctx.fill();
       }
     }
-    if (w > 64) { // name badge so rivals read as characters, not traffic
+    if (w > 64 && state.phase !== 'countdown') { // name badge: rivals read as characters
       ctx.font = `800 ${Math.max(11, w * 0.13)}px system-ui, sans-serif`;
       const tw = ctx.measureText(r.def.name).width + 14;
       ctx.fillStyle = 'rgba(42,30,46,0.78)';
@@ -495,6 +495,33 @@ function drawPlayerKart(state, ctx) {
       ctx.beginPath();
       ctx.arc(x + side * w * 0.46 + (state.rng() - 0.5) * 26, y - 4 - state.rng() * 30, 2 + state.rng() * 4, 0, Math.PI * 2);
       ctx.fill();
+    }
+  }
+  // Patchwork Star: rainbow ribbon trail + orbiting star sparkles, so the
+  // invincibility reads instantly even in a still frame.
+  if (p.patchTime > 0 && state.phase === 'race') {
+    const rainbow = ['#ff58ad', '#ff8500', '#ffd23f', '#8ac926', '#55f6ff', '#b388eb'];
+    rainbow.forEach((colour, i) => {
+      ctx.strokeStyle = colour; ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(x - 66 + i * 26, y - 14);
+      ctx.quadraticCurveTo(x - 90 + i * 34, y + 34, x - 130 + i * 46, y + 62);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    for (let i = 0; i < 8; i++) {
+      const a = state.time * 5 + i * Math.PI / 4;
+      const sx = x + Math.cos(a) * w * 0.58, sy = y - 74 + Math.sin(a) * 52;
+      ctx.fillStyle = '#ffe45e';
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(a);
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const ang = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? 6 : 15;
+        k === 0 ? ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad)
+          : ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+      }
+      ctx.closePath(); ctx.fill(); ctx.restore();
     }
   }
   drawKart(ctx, x, y, w, state.racers[0].def, {

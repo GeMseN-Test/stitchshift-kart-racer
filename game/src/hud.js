@@ -29,8 +29,9 @@ export function drawHUD(state, ctx) {
   const p = state.player;
   // Position badge, top-left.
   badge(ctx, 24, 22, 168, 92);
-  text(ctx, ordinal(state.position), 84, 62, 58);
-  text(ctx, '/ 8', 152, 74, 28, '#ffd9a0');
+  text(ctx, ordinal(state.position), 80, 62, state.position >= 10 ? 48 : 58);
+  text(ctx, '/ 12', 152, 74, 26, '#ffd9a0');
+  drawStandingsTower(state, ctx);
   // Lap counter + race time, top-right.
   badge(ctx, W - 216, 22, 192, 92);
   text(ctx, `LAP ${lapOf(state, state.racers[0].progress)}/${TOTAL_LAPS}`, W - 120, 52, 38);
@@ -80,6 +81,32 @@ export function drawHUD(state, ctx) {
     text(ctx, 'Hold W to accelerate · A/D to steer', W / 2, 398, 23, PALETTE.cream, 'center', 700);
   }
   if (state.mirror) drawMirror(state, ctx);
+}
+
+// Live standings tower: all 12 racers, player row lit gold, gap to leader.
+function drawStandingsTower(state, ctx) {
+  const bx = 24, by = 126, bw = 168, rowH = 27, bh = 12 * rowH + 34;
+  badge(ctx, bx, by, bw, bh, 14);
+  text(ctx, 'STANDINGS', bx + bw / 2, by + 17, 15, '#ffd9a0');
+  const board = standings(state);
+  const leader = board[0].progress;
+  board.forEach((r, i) => {
+    const y = by + 34 + i * rowH + rowH / 2;
+    if (r.isPlayer) {
+      ctx.fillStyle = 'rgba(255,210,63,0.30)';
+      ctx.beginPath(); ctx.roundRect(bx + 6, y - rowH / 2 + 1, bw - 12, rowH - 2, 7); ctx.fill();
+    }
+    text(ctx, String(i + 1), bx + 24, y, 16, PALETTE.zipper, 'right', 900);
+    ctx.fillStyle = r.def.kart;
+    ctx.beginPath(); ctx.arc(bx + 42, y, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PALETTE.cream; ctx.lineWidth = 1.5; ctx.stroke();
+    const label = r.isPlayer ? 'YOU · Pip' : r.def.name;
+    text(ctx, label, bx + 56, y, 15.5, PALETTE.cream, 'left', 800);
+    if (i > 0 && r.finishedAt === null && state.phase !== 'countdown') {
+      const gap = (leader - r.progress) / 12000;
+      if (gap > 0.05 && gap < 99) text(ctx, `+${gap.toFixed(1)}`, bx + bw - 10, y, 13, '#ffd9a0', 'right', 700);
+    }
+  });
 }
 
 function drawMinimap(state, ctx) {
@@ -133,7 +160,8 @@ function drawItemSlot(state, ctx) {
     text(ctx, '🧵', x + w / 2, y + 56, 40, 'rgba(255,241,214,0.35)');
     text(ctx, 'grab a spool!', x + w / 2, y + 94, 14.5, 'rgba(255,241,214,0.75)', 'center', 700);
   }
-  if (p.shield > 0) text(ctx, `🛡 ${p.shield.toFixed(0)}s`, x + w / 2, y - 16, 19, '#a0dcff');
+  if (p.patchTime > 0) text(ctx, `⭐ PATCH STAR ${p.patchTime.toFixed(0)}s`, x + w / 2, y - 16, 19, '#ffe45e');
+  else if (p.shield > 0) text(ctx, `🛡 ${p.shield.toFixed(0)}s`, x + w / 2, y - 16, 19, '#a0dcff');
 }
 
 function drawMirror(state, ctx) {
@@ -160,11 +188,11 @@ export function drawTitle(state, ctx) {
   text(ctx, 'A high-speed grand prix across a world made of fabric', W / 2, 216, 27, '#ffe3c2', 'center', 700);
   badge(ctx, W / 2 - 430, 258, 860, 252, 22);
   const lines = [
-    '8 hand-stitched racers · 3 laps of Buttonback Ridge · you start 8th',
+    '12 hand-stitched racers · 3 laps of Buttonback Ridge · you start 12th',
     'Drift corners with SPACE to charge a Stitch Boost — GOLD, CYAN, then PINK.',
     'Your boost leaves a glowing seam: followers ride it, so boost wisely!',
-    'Grab thread spools for Spring Bobbins, Loose Buttons, Safety Pins,',
-    'Tangleballs and the leader-hunting Ripcord.',
+    'Grab thread spools for 6 items: Bobbin, Button, Pin, Tangleball,',
+    'leader-hunting Ripcord and the rainbow Patchwork Star.',
     '',
     'W/↑ drive   S/↓ brake   A/D or ←/→ steer   SPACE drift',
     'E / Click use item   Hold mouse to steer   Q rear view   R restart',
@@ -187,20 +215,20 @@ export function drawResults(state, ctx) {
   text(ctx, `${medal} ${ordinal(pos)}!`, W / 2, 128, 92, pos === 1 ? PALETTE.zipper : PALETTE.cream);
   text(ctx, pos === 1 ? 'You crossed the quilt checkers first!' : 'The ridge keeps its secrets… race again?',
     W / 2, 192, 25, '#ffe3c2', 'center', 700);
-  badge(ctx, W / 2 - 330, 228, 660, 392, 22);
+  badge(ctx, W / 2 - 330, 218, 660, 412, 22);
   standings(state).forEach((r, i) => {
-    const y = 268 + i * 44;
+    const y = 246 + i * 32;
     if (r.isPlayer) {
       ctx.fillStyle = 'rgba(255,210,63,0.22)';
-      ctx.beginPath(); ctx.roundRect(W / 2 - 310, y - 20, 620, 40, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(W / 2 - 310, y - 15, 620, 30, 9); ctx.fill();
     }
-    text(ctx, ordinal(i + 1), W / 2 - 268, y, 26, PALETTE.zipper, 'left');
+    text(ctx, ordinal(i + 1), W / 2 - 268, y, 21, PALETTE.zipper, 'left');
     ctx.fillStyle = r.def.kart;
-    ctx.beginPath(); ctx.arc(W / 2 - 196, y, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W / 2 - 196, y, 11, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = PALETTE.cream; ctx.lineWidth = 2; ctx.stroke();
-    text(ctx, r.def.name, W / 2 - 168, y, 25, PALETTE.cream, 'left', 800);
+    text(ctx, r.def.name, W / 2 - 172, y, 21, PALETTE.cream, 'left', 800);
     const t = r.finishedAt !== null ? fmtTime(r.finishedAt) : `lap ${lapOf(state, r.progress)}…`;
-    text(ctx, t, W / 2 + 292, y, 24, '#ffd9a0', 'right', 700);
+    text(ctx, t, W / 2 + 292, y, 20, '#ffd9a0', 'right', 700);
   });
   const p = state.player;
   text(ctx, `Your time ${fmtTime(state.racers[0].finishedAt ?? state.raceTime)}   ·   Best lap ${p.bestLap ? fmtTime(p.bestLap) : '--'}`,

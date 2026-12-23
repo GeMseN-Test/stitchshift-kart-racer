@@ -5,7 +5,16 @@ import { createRace, standings } from '../game/src/state.js';
 import { updateRace, driftTier } from '../game/src/physics.js';
 import { useItem } from '../game/src/items.js';
 import { segmentAtProgress } from '../game/src/track.js';
-import { TOTAL_LAPS, clamp } from '../game/src/config.js';
+import { TOTAL_LAPS, clamp, RACERS, itemOdds } from '../game/src/config.js';
+
+// Roster + item-odds sanity for the 12-kart / 6-item field.
+{
+  const oddsOk = [1, 3, 4, 8, 9, 12].every(pos =>
+    itemOdds(pos).reduce((sum, [, pct]) => sum + pct, 0) === 100);
+  console.log(`roster=${RACERS.length} oddsSum100=${oddsOk}`);
+  if (RACERS.length !== 12 || !oddsOk) { console.log('FAIL roster/odds'); process.exit(1); }
+  console.log('PASS roster 12 + odds sum 100');
+}
 
 // Beginner opening: hold W, no steering, for 9 seconds. Bumps may slow the
 // kart but must not push it off-road (|x| <= 1) on the opening straight.
@@ -72,10 +81,28 @@ for (let tick = 0; tick < 60 * 420 && state.phase !== 'finished'; tick++) {
 
 const me = state.racers[0];
 const board = standings(state).map(r => `${r.def.name}:${Math.round(r.progress)}`).join(' ');
-console.log(`phase=${state.phase} time=${state.raceTime.toFixed(1)}s position=${state.position}/8`);
+console.log(`phase=${state.phase} time=${state.raceTime.toFixed(1)}s position=${state.position}/12`);
 console.log(`progress=${Math.round(me.progress)} need=${TOTAL_LAPS * state.track.trackLength} laps=${[...lapsSeen].join(',')}`);
 console.log(`pickups=${pickups} itemsUsed=${itemsUsed} driftBoosts=${driftBoosts} bestLap=${me && state.player.bestLap?.toFixed(1)}`);
 console.log(board);
+// Patchwork Star: touching a rival while starred spins them, not you.
+{
+  const s = createRace(7);
+  s.phase = 'race'; s.raceTime = 30;
+  s.player.item = 'patch';
+  const ev = [];
+  useItem(s, ev);
+  const rival = s.racers[1];
+  rival.progress = s.racers[0].progress + 200;
+  rival.offset = s.player.x; rival.speed = 5000; rival.spin = 0; rival.immune = 0;
+  s.player.speed = 9000;
+  updateRace(s, 1 / 60, { steer: 0, up: true, down: false, drift: false }, ev);
+  const spun = rival.spin > 0 && ev.some(e => e.type === 'patchHit');
+  console.log(`patchStar=${s.player.patchTime > 0} rivalSpun=${spun}`);
+  if (!spun) { console.log('FAIL patchwork star contact'); process.exit(1); }
+  console.log('PASS patchwork star spins rival on contact');
+}
+
 const checks = [
   ['race finished', state.phase === 'finished'],
   ['player crossed 3 laps', me.progress >= TOTAL_LAPS * state.track.trackLength],

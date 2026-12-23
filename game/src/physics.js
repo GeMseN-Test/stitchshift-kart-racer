@@ -102,7 +102,12 @@ export function updateRace(state, dt, input, events) {
   const opening = state.raceTime < 10 || me.progress < state.track.trackLength * 0.07;
   for (const r of state.racers.slice(1)) {
     if (Math.abs(r.progress - me.progress) < 460 && overlap(p.x, 0.62, r.offset, 0.62, 0.85)) {
-      if (p.speed > r.speed) {
+      if (p.patchTime > 0 && r.spin <= 0 && r.immune <= 0) {
+        // Patchwork Star contact: the rival spins, you keep your speed.
+        r.spin = 1.3; r.speed *= 0.35; r.immune = 1.6;
+        burst(state, 640, 560, '#ffe45e', 16, 1.2);
+        events.push({ type: 'patchHit', id: r.id });
+      } else if (p.speed > r.speed) {
         p.speed = r.speed * 0.92;
         const push = dt * (opening ? 0.55 : 2.4);
         p.x += (p.x >= r.offset ? 1 : -1) * push;

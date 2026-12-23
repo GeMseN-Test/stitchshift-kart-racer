@@ -1,4 +1,4 @@
-// items.js — spool pickups, the five sewing-box items, projectiles and traps.
+// items.js — spool pickups, the six sewing-box items, projectiles and traps.
 import { MAX_SPEED, itemOdds, clamp } from './config.js';
 import { segmentAtProgress } from './track.js';
 import { positionOf, burst, lapOf } from './state.js';
@@ -53,6 +53,12 @@ export function useItem(state, events) {
     p.boostAdd = Math.max(p.boostAdd, target ? 0.34 : 0.22);
     if (target) p.ripcord = { targetId: target.id, until: state.time + 1.25 };
     events.push({ type: 'ripcord' });
+  } else if (item === 'patch') {
+    // Patchwork Star: six seconds of rainbow invincibility. Rivals you touch
+    // spin out (handled in physics bumps); traps and buttons bounce off.
+    p.patchTime = 6; p.immune = Math.max(p.immune, 6);
+    p.boostTime = Math.max(p.boostTime, 2.2); p.boostAdd = Math.max(p.boostAdd, 0.2);
+    events.push({ type: 'patch' });
   }
 }
 
@@ -78,6 +84,7 @@ export function updateItems(state, dt, events) {
     if (p.itemRoulette <= 0) { p.item = rollItem(state); events.push({ type: 'itemReady', item: p.item }); }
   }
   if (p.shield > 0) p.shield -= dt;
+  if (p.patchTime > 0) p.patchTime -= dt;
   if (p.immune > 0) p.immune -= dt;
   if (p.ripcord && state.time > p.ripcord.until) p.ripcord = null;
 
